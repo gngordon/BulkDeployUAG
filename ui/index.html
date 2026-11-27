@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk Deploy UAG</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Bulk Deploy Unified Access Gateway</h1>
+    <p class="sub">Local console &middot; <span id="maxjobs">-</span> concurrent deployments &middot; runtime INIs: <code id="runtimefolder">-</code></p>
+  </div>
+  <div class="row">
+    <button id="open-settings" class="btn" title="View and edit settings.ini">Settings</button>
+    <button id="quit" class="btn ghost" title="Stop the local web server (running deployments continue)">Quit</button>
+  </div>
+</header>
+
+<div id="problems" class="banner warn" hidden></div>
+<div id="error" class="banner err" hidden></div>
+
+<main class="grid">
+  <section class="card" aria-labelledby="h-cfg">
+    <h2 id="h-cfg">1. Source</h2>
+
+    <label for="inifolder">UAG INI directory</label>
+    <div class="row">
+      <input id="inifolder" type="text" spellcheck="false" placeholder="C:\path\to\ini-files">
+      <button id="browse-folder" class="btn">Browse</button>
+      <button id="reload" class="btn ghost" title="Reload list">Load</button>
+    </div>
+
+    <label for="ova">OVA image</label>
+    <div class="row">
+      <input id="ova" type="text" spellcheck="false" placeholder="C:\path\to\euc-unified-access-gateway.ova">
+      <button id="browse-ova" class="btn">Browse</button>
+    </div>
+
+    <h2 class="sp">2. Options</h2>
+    <label class="check"><input id="updatetarget" type="checkbox"> Update target credentials
+      <span class="hint">Rewrites the vCenter user and password in each UAG's <code>target</code></span></label>
+
+    <div id="creds" class="creds" hidden>
+      <label for="vcuser">vCenter user</label>
+      <input id="vcuser" type="text" autocomplete="off" spellcheck="false">
+      <label for="vcpass">vCenter password</label>
+      <input id="vcpass" type="password" autocomplete="new-password">
+      <p class="hint" id="passhint"></p>
+    </div>
+
+    <label class="check"><input id="demo" type="checkbox"> Dry run (demo)
+      <span class="hint">Creates the runtime INI files only; nothing is deployed</span></label>
+  </section>
+
+  <section class="card" aria-labelledby="h-uag">
+    <div class="head">
+      <h2 id="h-uag">3. Appliances <span id="count" class="pill">0 selected</span></h2>
+      <div class="row tight">
+        <button id="sel-all" class="btn small ghost">All</button>
+        <button id="sel-none" class="btn small ghost">None</button>
+      </div>
+    </div>
+    <input id="filter" type="search" placeholder="Filter appliances..." aria-label="Filter appliances">
+    <ul id="uaglist" class="uags" aria-live="polite"></ul>
+    <p id="empty" class="muted" hidden>No .ini files found. Choose an INI directory.</p>
+  </section>
+</main>
+
+<section class="card run" aria-labelledby="h-run">
+  <div class="head">
+    <h2 id="h-run">Deployment</h2>
+    <div class="row tight">
+      <button id="stop" class="btn ghost" hidden>Clear queue</button>
+      <button id="deploy" class="btn primary">Review &amp; deploy</button>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Appliance</th><th>Status</th><th>Started</th><th>Ended</th><th>Detail</th></tr></thead>
+      <tbody id="jobs"><tr><td colspan="5" class="muted">Nothing has been run yet.</td></tr></tbody>
+    </table>
+  </div>
+  <details open>
+    <summary>Activity log</summary>
+    <pre id="log" tabindex="0"></pre>
+  </details>
+</section>
+
+<dialog id="settingsdlg" class="drawer" aria-labelledby="s-title">
+  <div class="dhead">
+    <div>
+      <h3 id="s-title">Settings</h3>
+      <p class="hint" id="s-file"></p>
+    </div>
+    <button id="s-close" class="btn ghost">Close</button>
+  </div>
+  <div id="s-lock" class="banner warn" hidden>A run is in progress, so settings are read-only until it finishes.</div>
+  <div id="s-body" class="dbody"></div>
+  <div class="dfoot">
+    <span id="s-msg" class="smsg" role="status"></span>
+    <div class="row">
+      <button id="s-discard" class="btn ghost">Discard changes</button>
+      <button id="s-save" class="btn primary">Save</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="logdlg" class="wide">
+  <div class="head">
+    <h3 id="l-title">Log</h3>
+    <button id="l-close" class="btn ghost">Close</button>
+  </div>
+  <p class="hint" id="l-file"></p>
+  <pre id="l-text" tabindex="0"></pre>
+</dialog>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <h3 id="c-title">Confirm</h3>
+    <div id="c-body"></div>
+    <div class="row end">
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button id="c-ok" value="ok" class="btn primary">Deploy</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

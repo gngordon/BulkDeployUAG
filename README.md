@@ -1,25 +1,22 @@
 # BulkDeployUAG
 
-PowerShell script to bulk deploy or redeploy Omnissa Unified Access Gateway (UAG) appliances. This allows the selection of multiple UAGs, For each selected, it generates a runtime version of the deployment INI files to use the new installation OVA, optionally updates the target string to use the supplied credentials, and then deploys the UAG. Deploys multiple UAGs concurrently, the number of which can be controlled by the settings.ini file.
+PowerShell script to bulk deploy or redeploy Omnissa Unified Access Gateway (UAG) appliances.
+This allows the selection of multiple UAGs, For each selected, it generates a runtime version of the deployment INI files to use the new installation OVA. It optionally updates the target string to use the supplied credentials, and then deploys the UAG.
+This will deploy multiple UAGs concurrently, the number of which can be controlled by the Settings.ini file.
+This launches a web browser GUI.
 
-	* GUI that allows selection of Unified Access Gateways from a list.
-	* List generated from ini files in the chosen directory.
-	* Select the installation OVA file to use.
+	* Choose which directory contains your UAG INI files (if not in default)
+	* Select the UAG OVA image to use.
+	* Optionally define different target credentials to use to authenticate.
+	* Choose which Unified Access Gateways to deploy from a list generated from the ini files in the chosen directory.
+	* Review logs.
 
 ## Usage
-.\BulkDeployUAG.ps1 [vCenterUser] [vCenterPassword]
-
-### Where
-* vCenterUser     = Username for vCenter Server.
-* vCenterPassword  = Password for vCenter Server user.
-
-### Examples
-* .\BulkDeployUAG.ps1
-* .\BulkDeployUAG.ps1 administrator@vsphere.local Password
+.\BulkDeployUAG.ps1
 
 ## Requirements
-* uagdeploy PowerShell scripts, available with the Unified Access Gateway download (uagdeploy.ps1, uagdeploy.psm1, etc.), extracted and in the same directory as this script.
-* ovftool installed
-* UAG ini files available in either the folder you specified in settings.ini, or in a folder you will select when using the script.
+* UAG ini files available in either the folder you specify in settings.ini, or in a folder you will select when using the script.
 * Unified Access Gateway installation OVA
-* Edit the settings.ini file and customize entries to match your environment and requirements.
+* uagdeploy PowerShell scripts, available with the Unified Access Gateway download (uagdeploy.ps1, uagdeploy.psm1, etc.), This should be extracted into the uagdeploy folder, or into the location you specify in settings.ini.
+* VMware ovftool installed
+* Edit the settings.ini file and customize entries to match your environment and requirements. This can also be done using the Settings button in the GUI
