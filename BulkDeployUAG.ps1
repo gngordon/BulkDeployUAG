@@ -1,30 +1,44 @@
 <#
 .SYNOPSIS
-Local web UI for bulk deploying Omnissa Unified Access Gateway appliances.
+Local web UI for bulk deploying Omnissa Unified Access Gateway appliances using PowerShell scripts.
 
 .DESCRIPTION
-Starts a small HTTP server bound to 127.0.0.1 only, opens the UI in your browser,
-and runs the same logic as BulkDeployUAG.ps1 (settings.ini, UAG ini files, runtime
-ini files, uagdeploy.ps1 in a separate PowerShell window per appliance, max
-concurrent deployments).
+Starts a small HTTP server bound to 127.0.0.1 only, opens the UI in your browser.
+This allows the selection of multiple UAGs. For each selected, it generates a runtime version of the deployment INI files to use the with the desired installation OVA. It optionally updates the target string to use the supplied credentials, and then deploys the UAG.
+This will deploy multiple UAGs concurrently, the number of which can be controlled by the Settings.ini file.
+
+  * Choose which directory contains your UAG INI files (if not in default)
+  * Select the Unified Access Gateway installation OVA image to use.  * 
+  * Optionally define different target credentials to use to authenticate to install.
+  * Choose which Unified Access Gateways to deploy from a list generated from the ini files in the chosen directory.
+  * Review logs.
 
 Requires
-  * settings.ini (same format as BulkDeployUAG.ps1) in this folder
-  * uagdeploy.ps1 / uagdeploy.psm1 and ovftool, as referenced by settings.ini
+  * uagdeploy.ps1 and uagdeploy.psm1 scripts provided with the Omnissa UAG download in the uagdeploy sub-directory.
+  * UAG ini file for each UAG
+  * settings.ini in this folder
   * Windows PowerShell 5.1 (or PowerShell 7 on Windows)
+  * VMware ovftool installed
 
 .USAGE
-  .\BulkDeployUAG-WebUI.ps1 [-vCenterUser <user>] [-vCenterPassword <pwd>] [-Port <n>] [-NoBrowser]
+  .\BulkDeployUAG.ps1
+  .\BulkDeployUAG.ps1 [port] - uses the specified port for the the Web UI.
 
-.NOTES
-  Draft only. Review required by Legal, Compliance, or relevant Omnissa control owner.
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+ .NOTES
+    Version:        3.0
+    Author:         Graeme Gordon - ggordon@omnissa.com
+    Creation Date:  2026/12/01
+    Purpose/Change: Bulk deploy or update Unified Access Gateway appliances
+  
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL 
+    OMNISSA BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #>
 param(
-    [string]$vCenterUser,
-    [string]$vCenterPassword,
-    [int]$Port = 0,
-    [switch]$NoBrowser
+    [int]$Port = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -283,8 +297,8 @@ function Start-Deployment($req) {
     $selected  = @($available | Where-Object { @($req.uags) -contains $_ })   # only names that really exist in the folder
     if ($selected.Count -eq 0) { throw 'No UAGs selected.' }
 
-    $user = if ($req.user) { $req.user } elseif ($vCenterUser) { $vCenterUser } else { $S.vCenter['DefaultUser'] }
-    $pass = if ($req.pass) { $req.pass } elseif ($vCenterPassword) { $vCenterPassword } else { Get-DefaultVcPassword }
+    $user = if ($req.user) { $req.user } else { $S.vCenter['DefaultUser'] }
+    $pass = if ($req.pass) { $req.pass } else { Get-DefaultVcPassword }
     if ($req.updateTarget -and -not $req.demo -and (-not $user -or -not $pass)) { throw 'vCenter user and password are required to update target credentials.' }
 
     $script:Run = @{
@@ -428,8 +442,8 @@ function Invoke-Route($ctx) {
                 maxJobs = $script:MaxJobs; runtimeFolder = $script:RuntimeFolder
                 updateTarget = ($S.Controls['updatetarget'] -eq 'Yes')
                 demo = ($S.Controls['demo'] -eq 'Yes')
-                user = $(if ($vCenterUser) { $vCenterUser } else { $S.vCenter['DefaultUser'] })
-                hasDefaultPassword = [bool]($vCenterPassword -or (Get-DefaultVcPassword))
+                user = $S.vCenter['DefaultUser']
+                hasDefaultPassword = [bool](Get-DefaultVcPassword)
                 problems = @($script:Problems)
             }
         }
@@ -509,7 +523,7 @@ Write-Host ''
 Write-Host 'Bulk Deploy UAG - Web UI' -ForegroundColor Green
 Write-Host "Listening on 127.0.0.1 only: $url"
 Write-Host 'Press Ctrl+C or use Quit in the UI to stop. Running deployments are not affected.'
-if (-not $NoBrowser) { Start-Process $url }
+Start-Process $url
 
 try {
     while (-not $script:Quit) {

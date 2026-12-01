@@ -5,6 +5,8 @@ This allows the selection of multiple UAGs. For each selected, it generates a ru
 This will deploy multiple UAGs concurrently, the number of which can be controlled by the Settings.ini file.
 This launches a web browser GUI.
 
+Currently this has only been tested with deployments to VMware vCenter and vSphere environments.
+
 * Choose which directory contains your UAG INI files (if not in default)
 * Select the Unified Access Gateway installation OVA image to use.
 * Optionally define different target credentials to use to authenticate to install.
@@ -13,6 +15,7 @@ This launches a web browser GUI.
 
 ## Usage
 .\BulkDeployUAG.ps1
+.\BulkDeployUAG.ps1 [port] - uses the specified port for the the Web UI.
 
 ## Requirements
 * UAG ini files available in either the folder you specify in settings.ini, or in a folder you will select when using the script. The default is a subfolder called ini.
