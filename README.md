@@ -14,8 +14,8 @@ Currently this has only been tested with deployments to VMware vCenter and vSphe
 * Review logs.
 
 ## Usage
-.\BulkDeployUAG.ps1
-.\BulkDeployUAG.ps1 [port] - uses the specified port for the the Web UI.
+* .\BulkDeployUAG.ps1
+* .\BulkDeployUAG.ps1 [port] - uses the specified port for the the Web UI.
 
 ## Requirements
 * UAG ini files available in either the folder you specify in settings.ini, or in a folder you will select when using the script. The default is a subfolder called ini.
